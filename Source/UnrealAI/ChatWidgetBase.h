@@ -54,4 +54,7 @@ protected:
 
 	void SubmitInput();
 	void AddMessageToView(ELlamaRole Role, const FString& Text);
+
+	/** Builds a styled, role-aware chat bubble row and returns the row widget to add to the scroll box. */
+	class UWidget* CreateBubbleRow(ELlamaRole Role, const FString& Text);
 };
