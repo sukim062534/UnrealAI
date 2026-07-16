@@ -35,6 +35,10 @@ C++ 코드(모듈, `ULlamaChatClient`, `UChatWidgetBase`)는 이미 빌드/테�
 > ⚠️ 세 위젯의 이름 `MessageScrollBox`, `InputTextBox`, `SendButton` 이 C++ `BindWidget` 이름과
 > **철자·대소문자까지 정확히** 같아야 합니다. 다르면 위젯 컴파일 시 바인딩 에러가 납니다.
 
+> 💡 **말풍선 스타일**은 C++에서 자동으로 그려집니다(사용자=인디고 우측, AI=슬레이트+청록 아웃라인 좌측,
+> 시스템/오류=가운데). 팔레트가 가장 잘 보이려면 루트 Canvas/Vertical Box 뒤에 **어두운 배경**을 깔아주세요:
+> Vertical Box 아래에 **Image**(또는 Border)를 깔고 색을 `#14161F` 정도의 짙은 남색/검정으로 설정.
+
 3. 상단 **Compile** 클릭 → 에러 없으면 성공.
 
 ## 3단계: (선택) 서버 주소/시스템 프롬프트 설정
