@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UnrealAI — 로컬 AI 대화 시스템 진행 상황</title>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#161a24; --panel2:#1b2030; --border:#252b3b;
+    --text:#e6e9f0; --muted:#9aa3b8; --indigo:#6b74f0; --indigo-dim:#4F46E5;
+    --slate:#232838; --teal:#2DD4BF; --red:#e06c75; --green:#7fd18a;
+    --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+    line-height:1.65; font-size:16px;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:48px 24px 96px}
+  header{
+    border-left:3px solid var(--teal); padding:8px 0 8px 20px; margin-bottom:8px;
+  }
+  .eyebrow{color:var(--teal); font-family:var(--mono); font-size:12px; letter-spacing:.18em; text-transform:uppercase; margin:0 0 10px}
+  h1{font-size:34px; line-height:1.2; margin:0 0 8px; font-weight:700; letter-spacing:-.02em}
+  .sub{color:var(--muted); margin:0; font-size:16px}
+  .meta{color:var(--muted); font-family:var(--mono); font-size:12.5px; margin-top:14px}
+  h2{
+    font-size:20px; margin:52px 0 18px; padding-bottom:10px;
+    border-bottom:1px solid var(--border); letter-spacing:-.01em;
+  }
+  h2 .n{color:var(--indigo); font-family:var(--mono); font-size:14px; margin-right:10px}
+  h3{font-size:15px; margin:26px 0 10px; color:var(--text)}
+  p{margin:12px 0}
+  a{color:var(--indigo)}
+  code{font-family:var(--mono); font-size:.86em; background:var(--panel2); padding:2px 6px; border-radius:5px; border:1px solid var(--border)}
+  pre{
+    background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    padding:16px 18px; overflow-x:auto; font-family:var(--mono); font-size:13px; line-height:1.6;
+  }
+  pre code{background:none; border:none; padding:0}
+  table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14px; display:block; overflow-x:auto}
+  th,td{text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:top}
+  th{color:var(--muted); font-weight:600; font-size:12.5px; text-transform:uppercase; letter-spacing:.05em; white-space:nowrap}
+  tbody tr:hover{background:var(--panel)}
+  .ok{color:var(--green); font-weight:600}
+  .wait{color:#e8b64a; font-weight:600}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:18px 0}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px}
+  .card .k{color:var(--muted); font-size:12px; font-family:var(--mono); text-transform:uppercase; letter-spacing:.08em}
+  .card .v{font-size:15px; margin-top:8px; font-weight:600}
+  .note{background:var(--panel2); border:1px solid var(--border); border-left:3px solid var(--indigo); border-radius:8px; padding:14px 18px; margin:18px 0; color:var(--muted)}
+  .note.warn{border-left-color:#e8b64a}
+  .note.issue{border-left-color:var(--red)}
+  .note strong{color:var(--text)}
+  /* chat bubble mini-demo */
+  .chat{background:#14161f; border:1px solid var(--border); border-radius:14px; padding:18px; margin:18px 0; display:flex; flex-direction:column; gap:10px}
+  .bubble{max-width:78%; padding:10px 14px; font-size:14px; line-height:1.5}
+  .b-user{align-self:flex-end; background:var(--indigo-dim); color:#f5f6ff; border-radius:14px 14px 4px 14px}
+  .b-ai{align-self:flex-start; background:var(--slate); color:#d7dce5; border:1.5px solid var(--teal); border-radius:14px 14px 14px 4px}
+  .b-sys{align-self:center; color:var(--red); font-size:13px}
+  .flow{font-family:var(--mono); font-size:13px; color:var(--muted); line-height:1.9}
+  .flow b{color:var(--teal); font-weight:600}
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; font-family:var(--mono)}
+  ul{margin:12px 0; padding-left:22px}
+  li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Unreal Engine 5.7 · llama.cpp</p>
+    <h1>로컬 AI 대화 시스템</h1>
+    <p class="sub">llama.cpp 서버(OpenAI 호환 API)와 통신하는 채팅 시스템 + 말풍선 UI</p>
+    <p class="meta">프로젝트: UnrealAI · 최종 업데이트 2026-07-16</p>
+  </header>
+
+  <h2><span class="n">01</span>완료 상태</h2>
+  <div class="cards">
+    <div class="card"><div class="k">C++ 모듈</div><div class="v ok">✓ 빌드 성공</div></div>
+    <div class="card"><div class="k">통신 클라이언트</div><div class="v ok">✓ 테스트 3/3</div></div>
+    <div class="card"><div class="k">말풍선 UI</div><div class="v ok">✓ 렌더 구현</div></div>
+    <div class="card"><div class="k">위젯 에셋</div><div class="v ok">✓ 자동 생성</div></div>
+    <div class="card"><div class="k">서버 왕복(live)</div><div class="v wait">⏳ 연결 확인 중</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>항목</th><th>상태</th><th>검증</th></tr></thead>
+    <tbody>
+      <tr><td>C++ 게임 모듈(<code>UnrealAI</code>) 스캐폴딩</td><td class="ok">완료</td><td>빌드 성공</td></tr>
+      <tr><td><code>FChatMessage</code> / <code>ELlamaRole</code> 데이터 구조</td><td class="ok">완료</td><td>Blueprint 노출</td></tr>
+      <tr><td><code>ULlamaChatClient</code> (HTTP/JSON)</td><td class="ok">완료</td><td>유닛 테스트 3/3 통과</td></tr>
+      <tr><td><code>UChatWidgetBase</code> (Enter 전송·말풍선)</td><td class="ok">완료</td><td>빌드 성공</td></tr>
+      <tr><td><code>WBP_ChatWindow</code> 채팅 UI 에셋</td><td class="ok">완료</td><td>바인딩 경고 0건</td></tr>
+      <tr><td>실제 서버 왕복 (live)</td><td class="wait">미완</td><td>"서버 연결 실패" 확인 중</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">02</span>아키텍처</h2>
+  <pre class="flow">사용자 입력(위젯)
+  → <b>UChatWidgetBase</b>   입력 수집 · Enter 전송 · 말풍선 렌더
+     → <b>ULlamaChatClient</b>   대화기록 · JSON 직렬화 · HTTP POST
+        → llama.cpp 서버   POST /v1/chat/completions  (stream:false)
+     ← 응답 JSON 파싱   choices[0].message.content
+  ← 델리게이트로 UI 갱신 (말풍선 추가)</pre>
+  <ul>
+    <li><strong>API 형식</strong> — OpenAI 호환 <code>/v1/chat/completions</code>, <code>messages</code> 배열, <code>stream:false</code></li>
+    <li><strong>UI</strong> — C++ 베이스 위젯 + 자동 생성 <code>WBP_ChatWindow</code></li>
+    <li><strong>대화기록</strong> — <code>TArray&lt;FChatMessage&gt; History</code> 로 문맥 유지</li>
+  </ul>
+
+  <h2><span class="n">03</span>말풍선 스타일</h2>
+  <p>메시지는 C++에서 역할별로 자동 렌더됩니다. (Slate <code>RoundedBox</code> 브러시, 텍스처 없음, 최대 폭 420px 자동 줄바꿈)</p>
+  <div class="chat">
+    <div class="bubble b-user">안녕, 오늘 날씨 어때?</div>
+    <div class="bubble b-ai">저는 로컬에서 도는 AI라 실시간 날씨는 몰라요. 대신 무엇이든 물어보세요!</div>
+    <div class="bubble b-sys">[오류] 서버 연결 실패</div>
+  </div>
+  <table>
+    <thead><tr><th>역할</th><th>색</th><th>정렬</th><th>형태</th></tr></thead>
+    <tbody>
+      <tr><td>사용자</td><td>인디고 <code>#4F46E5</code> / 흰 텍스트</td><td>오른쪽</td><td>라운드 14px, 우하단 꼬리 4px</td></tr>
+      <tr><td>AI</td><td>슬레이트 <code>#232838</code> + 청록 아웃라인 <code>#2DD4BF</code></td><td>왼쪽</td><td>라운드 14px, 좌하단 꼬리 4px</td></tr>
+      <tr><td>시스템·오류</td><td>뮤트 레드 <code>#E06C75</code> (배경 없음)</td><td>가운데</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">04</span>생성된 파일</h2>
+  <h3>C++ 소스 (<code>Source/</code>)</h3>
+  <table>
+    <thead><tr><th>파일</th><th>역할</th></tr></thead>
+    <tbody>
+      <tr><td><code>UnrealAI.Target.cs</code> · <code>UnrealAIEditor.Target.cs</code></td><td>빌드 타겟 (UE 5.7: <code>V6</code> / <code>Unreal5_7</code>)</td></tr>
+      <tr><td><code>UnrealAI/UnrealAI.Build.cs</code></td><td>HTTP · Json · JsonUtilities · UMG · Slate + (에디터) UnrealEd · UMGEditor · AssetTools</td></tr>
+      <tr><td><code>UnrealAI/ChatTypes.h</code></td><td><code>ELlamaRole</code>, <code>FChatMessage</code>, 역할↔문자열 변환</td></tr>
+      <tr><td><code>UnrealAI/LlamaChatClient.h/.cpp</code></td><td>HTTP/JSON 통신, 대화기록, 델리게이트 3종, 에러 처리</td></tr>
+      <tr><td><code>UnrealAI/ChatWidgetBase.h/.cpp</code></td><td>입력 · Enter 전송 · 말풍선 렌더</td></tr>
+      <tr><td><code>UnrealAI/ChatWidgetTools.h/.cpp</code></td><td>(에디터 전용) <code>WBP_ChatWindow</code> 자동 생성 헬퍼</td></tr>
+      <tr><td><code>UnrealAI/Tests/LlamaChatClientSpec.cpp</code></td><td>JSON 생성/파싱 유닛 테스트</td></tr>
+    </tbody>
+  </table>
+  <h3>에셋 · 문서</h3>
+  <ul>
+    <li><code>Content/UI/WBP_ChatWindow.uasset</code> — 부모 <code>ChatWidgetBase</code>, 다크 배경 + <code>MessageScrollBox</code> + <code>InputTextBox</code> + <code>SendButton</code></li>
+    <li><code>docs/superpowers/specs/…-design.md</code> · <code>…/plans/…-system.md</code> — 설계/계획</li>
+    <li><code>docs/WBP_ChatWindow_에디터_가이드.md</code> · <code>docs/진행상황_정리.md</code></li>
+  </ul>
+
+  <h2><span class="n">05</span>WBP_ChatWindow 위젯 구조</h2>
+  <p>UE 5.7 파이썬은 <code>WidgetTree</code>가 protected라 접근 불가 → <strong>C++ 에디터 헬퍼</strong>(<code>UChatWidgetTools::BuildChatWindowAsset</code>)로 트리를 구성했습니다. <code>PythonScriptPlugin</code>을 활성화(에디터 전용)해 헬퍼를 호출.</p>
+  <pre><code>RootCanvas
+ └ BackgroundBorder (#14161F 다크, 전체화면)
+    └ RootVerticalBox
+       ├ MessageScrollBox        (대화 영역, 공간 채움)
+       └ InputRow (HorizontalBox)
+          ├ InputTextBox         (힌트: "메시지를 입력하세요...")
+          └ SendButton → "전송"</code></pre>
+
+  <h2><span class="n">06</span>빌드 &amp; 테스트</h2>
+  <h3>빌드 (에디터 닫은 상태)</h3>
+  <pre><code>"C:\Program Files\Epic Games\UE_5.7\Engine\Build\BatchFiles\Build.bat" ^
+  UnrealAIEditor Win64 Development ^
+  -Project="C:\Work\UnrealAI\UnrealAI.uproject" -WaitMutex</code></pre>
+  <h3>유닛 테스트 (3/3 통과)</h3>
+  <pre><code>"…\UnrealEditor-Cmd.exe" "C:\Work\UnrealAI\UnrealAI.uproject" ^
+  -ExecCmds="Automation RunTests UnrealAI.LlamaChatClient; Quit" ^
+  -unattended -nopause -nullrhi</code></pre>
+
+  <h2><span class="n">07</span>남은 작업 — 위젯 띄우기</h2>
+  <p>Level Blueprint의 <code>BeginPlay</code>에서:</p>
+  <pre class="flow">Event BeginPlay
+  → Create Widget (Class = WBP_ChatWindow)
+  → Add to Viewport
+  → Get Player Controller → Set Show Mouse Cursor (true)
+  → Get Player Controller → Set Input Mode UI Only  (Target = Get Player Controller)</pre>
+  <div class="note warn"><strong>⚠️ 주의:</strong> <code>Set Input Mode UI Only</code>의 <strong>Target 핀에 반드시 Get Player Controller를 연결</strong>하세요. 안 하면 "expects a valid player controller" 경고가 납니다.</div>
+
+  <h2><span class="n">08</span>현재 이슈 — "서버 연결 실패"</h2>
+  <div class="note issue">Play 시 <code>OnRequestFailed</code> → "서버 연결 실패". HTTP 요청이 서버에 닿지 못함(<code>bWasSuccessful=false</code>).</div>
+  <h3>확인 순서</h3>
+  <ul>
+    <li><strong>서버 실행 여부</strong> — <code>127.0.0.1:8080</code> 포트 리스닝 확인</li>
+    <li><strong>엔드포인트</strong> — 서버가 <code>/v1/chat/completions</code>(OpenAI 호환)를 여는지. 일부 설정은 <code>/completion</code>만 열림</li>
+    <li><strong>포트 일치</strong> — 다르면 <code>WBP_ChatWindow</code> Class Defaults의 <code>Server Url</code> 수정</li>
+    <li><strong>직접 왕복 테스트:</strong></li>
+  </ul>
+  <pre><code>curl -X POST http://127.0.0.1:8080/v1/chat/completions ^
+  -H "Content-Type: application/json" ^
+  -d "{\"model\":\"gemma\",\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":\"안녕\"}]}"</code></pre>
+  <p style="color:var(--muted)">정상이면 <code>choices[0].message.content</code>에 답변이 옵니다. 실패하면 서버/포트/엔드포인트 문제입니다.</p>
+
+  <footer>
+    UnrealAI · main 브랜치 · sukim062534 &lt;sukim062534@gmail.com&gt;<br>
+    문서 생성: Claude Code
+  </footer>
+
+</div>
+</body>
+</html>
