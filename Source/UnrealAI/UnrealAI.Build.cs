@@ -19,5 +19,16 @@ public class UnrealAI : ModuleRules
 			"Slate",
 			"SlateCore"
 		});
+
+		// Editor-only helper for programmatically generating the chat widget asset.
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[]
+			{
+				"UnrealEd",
+				"UMGEditor",
+				"AssetTools"
+			});
+		}
 	}
 }
