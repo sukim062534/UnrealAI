@@ -1,0 +1,25 @@
+# Unreal Engine 생성/빌드 산출물
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.VC.db
+*.opensdf
+*.opendb
+*.sdf
+*.sln
+*.suo
+*.xcodeproj
+*.xcworkspace
+
+# 빌드 결과물
+*.exe
+*.dll
+*.lib
+*.pdb
+*.app
+
+# OS/에디터 부산물
+.DS_Store
+Thumbs.db
