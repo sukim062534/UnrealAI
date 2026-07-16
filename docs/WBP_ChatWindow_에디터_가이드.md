@@ -1,54 +1,41 @@
-# WBP_ChatWindow 채팅 UI 만들기 (에디터 가이드)
+# WBP_ChatWindow 채팅 UI (에디터 가이드)
 
-C++ 코드(모듈, `ULlamaChatClient`, `UChatWidgetBase`)는 이미 빌드/테스트 완료되었습니다.
-이제 눈에 보이는 채팅 창을 에디터에서 만듭니다. (위젯 블루프린트는 바이너리 에셋이라 코드로 생성 불가)
+C++ 코드(모듈, `ULlamaChatClient`, `UChatWidgetBase`)와 **위젯 에셋 `Content/UI/WBP_ChatWindow`까지
+자동 생성·검증 완료**되었습니다. 남은 건 이 창을 화면에 띄우는 것뿐입니다.
+
+> ✅ `WBP_ChatWindow`는 `ChatWidgetBase`를 상속하며, 다음이 이미 구성되어 있습니다:
+> - 전체 화면 **어두운 배경**(`#14161F`)
+> - **`MessageScrollBox`**(대화 영역, 공간 채움)
+> - 하단 입력줄: **`InputTextBox`**(힌트: "메시지를 입력하세요...") + **`SendButton`**("전송")
+> - 세 위젯 모두 C++ `BindWidget`에 정상 연결됨(재컴파일 시 경고 없음 확인).
+>
+> **말풍선 스타일**은 C++에서 자동 렌더됩니다: 사용자=인디고 우측, AI=슬레이트+청록 아웃라인 좌측,
+> 시스템/오류=가운데.
 
 ## 사전 준비
 
 1. `UnrealAI.uproject` 더블클릭으로 에디터 실행 (C++ 모듈이 로드됨).
 2. llama.cpp 서버가 `http://127.0.0.1:8080`에서 실행 중인지 확인.
 
-## 1단계: 위젯 블루프린트 생성
+## 1단계: (선택) 위젯 커스터마이즈
 
-1. Content Browser에서 `Content` 우클릭 → **New Folder** → 이름 `UI`.
-2. `Content/UI` 안에서 우클릭 → **User Interface → Widget Blueprint**.
-3. "Pick Parent Class" 창이 뜨면 상단 **All Classes** 검색에 `ChatWidgetBase` 입력 → 선택.
-   (이 창이 안 뜨고 기본 UserWidget으로 만들어지면, 만든 뒤 File → Reparent Blueprint → `ChatWidgetBase` 선택)
-4. 이름을 **`WBP_ChatWindow`** 으로 지정.
+`Content/UI/WBP_ChatWindow`를 더블클릭하면 Designer에서 배치를 확인·수정할 수 있습니다.
+바로 써도 되고, 배경색/여백/입력창 스타일을 취향대로 바꿔도 됩니다.
 
-## 2단계: 위젯 배치 (BindWidget 이름 정확히 일치 — 중요)
+> 직접 처음부터 만들고 싶다면: `Content/UI` 우클릭 → User Interface → Widget Blueprint →
+> Parent Class에 `ChatWidgetBase` 선택. 위젯 이름을 `MessageScrollBox`/`InputTextBox`/`SendButton`으로
+> **철자·대소문자까지 정확히** 맞춰야 바인딩됩니다.
 
-`WBP_ChatWindow`를 더블클릭해 Designer 탭에서:
-
-1. 왼쪽 Palette에서 **Canvas Panel**(기본 루트) 위에 **Vertical Box**를 드래그해 올림.
-   - Vertical Box 선택 → Details의 Anchors를 **전체 채우기(우하단 프리셋)** 로, Offset 0.
-2. Vertical Box 안에 순서대로:
-   - **Scroll Box** 드래그 → 이름(좌상단 Hierarchy에서 더블클릭)을 정확히 **`MessageScrollBox`**
-     - Details → Slot → **Size: Fill**, Vertical Alignment: Fill (대화가 위쪽 영역 전체 차지)
-   - **Horizontal Box** 드래그 (하단 입력줄):
-     - 안에 **Editable Text Box** → 이름 **`InputTextBox`**
-       - Slot → **Size: Fill** (가로로 늘어나게)
-       - Details → Hint Text: "메시지를 입력하세요..." (선택)
-     - 안에 **Button** → 이름 **`SendButton`**
-       - Button 안에 **Text** 위젯을 넣고 Text: "전송"
-
-> ⚠️ 세 위젯의 이름 `MessageScrollBox`, `InputTextBox`, `SendButton` 이 C++ `BindWidget` 이름과
-> **철자·대소문자까지 정확히** 같아야 합니다. 다르면 위젯 컴파일 시 바인딩 에러가 납니다.
-
-> 💡 **말풍선 스타일**은 C++에서 자동으로 그려집니다(사용자=인디고 우측, AI=슬레이트+청록 아웃라인 좌측,
-> 시스템/오류=가운데). 팔레트가 가장 잘 보이려면 루트 Canvas/Vertical Box 뒤에 **어두운 배경**을 깔아주세요:
-> Vertical Box 아래에 **Image**(또는 Border)를 깔고 색을 `#14161F` 정도의 짙은 남색/검정으로 설정.
-
-3. 상단 **Compile** 클릭 → 에러 없으면 성공.
-
-## 3단계: (선택) 서버 주소/시스템 프롬프트 설정
+## 2단계: (선택) 서버 주소/시스템 프롬프트 설정
 
 `WBP_ChatWindow` Details 패널(그래프 아님, 위젯 자체 선택 상태의 Class Defaults) 또는
 Graph 탭의 Class Defaults에서:
 - **Server Url**: 기본 `http://127.0.0.1:8080` (다르면 변경)
 - **System Prompt**: 예) "너는 친절한 한국어 도우미야." (비워도 됨)
 
-## 4단계: 화면에 띄우기 (Level Blueprint)
+> AI/시스템 프롬프트 관련 값은 `WBP_ChatWindow`를 열고 Details의 Class Defaults에서 설정합니다.
+
+## 3단계: 화면에 띄우기 (Level Blueprint)
 
 1. 툴바 **Blueprints → Open Level Blueprint**.
 2. **Event BeginPlay** 노드에서:
@@ -58,7 +45,7 @@ Graph 탭의 Class Defaults에서:
    - **Get Player Controller** → **Set Show Mouse Cursor = true**.
 3. Compile, Save.
 
-## 5단계: 실행 및 검증
+## 4단계: 실행 및 검증
 
 1. 툴바 **Play**.
 2. 입력창에 "안녕" 입력 후 **Enter** → "나: 안녕" 표시, 잠시 후 "AI: ..." 응답.
